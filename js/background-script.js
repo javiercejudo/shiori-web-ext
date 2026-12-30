@@ -54,6 +54,7 @@ async function getShioriBookmarkFolder() {
 }
 
 async function findLocalBookmark(url) {
+  if (!browser.bookmarks) return null;
   const shioriFolder = await getShioriBookmarkFolder();
   const existingBookmarks = await browser.bookmarks.search({ url });
 
@@ -61,6 +62,7 @@ async function findLocalBookmark(url) {
 }
 
 async function saveLocalBookmark(url, title) {
+  if (!browser.bookmarks) return;
   const shioriFolder = await getShioriBookmarkFolder();
   const existingBookmarks = await browser.bookmarks.search({ url });
 
@@ -74,6 +76,7 @@ async function saveLocalBookmark(url, title) {
 }
 
 async function removeLocalBookmark(url) {
+  if (!browser.bookmarks) return;
   const shioriFolder = await getShioriBookmarkFolder();
   const existingBookmarks = await browser.bookmarks.search({ url });
 
@@ -157,7 +160,7 @@ async function removeBookmark() {
     throw new Error(await response.text());
   }
 
-  await removeLocalBookmark(tab.url);
+  await removeLocalBookmark(tab.url).catch(() => {});
 }
 
 async function saveBookmark(tags) {
@@ -185,7 +188,7 @@ async function saveBookmark(tags) {
     throw new Error(await response.text());
   }
 
-  await saveLocalBookmark(tab.url, content.title || tab.title);
+  await saveLocalBookmark(tab.url, content.title || tab.title).catch(() => {});
 }
 
 async function searchBookmarks(keyword = "", page = 1) {
@@ -250,9 +253,9 @@ browser.runtime.onMessage.addListener((request) => {
 
 browser.tabs.onActivated.addListener(() => updateIcon());
 browser.tabs.onUpdated.addListener(() => updateIcon());
-browser.bookmarks.onCreated.addListener(() => updateIcon());
-browser.bookmarks.onRemoved.addListener(() => updateIcon());
-browser.windows.onFocusChanged.addListener(() => updateIcon());
+browser.bookmarks?.onCreated.addListener(() => updateIcon());
+browser.bookmarks?.onRemoved.addListener(() => updateIcon());
+browser.windows?.onFocusChanged.addListener(() => updateIcon());
 
 const bookmarkedIcon = {
   16: "icons/action-bookmarked-16.png",
@@ -293,3 +296,4 @@ async function updateIcon() {
 }
 browser.runtime.onStartup.addListener(updateIcon);
 browser.runtime.onInstalled.addListener(updateIcon);
+
