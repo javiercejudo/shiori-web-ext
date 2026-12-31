@@ -160,7 +160,9 @@ async function removeBookmark() {
     throw new Error(await response.text());
   }
 
-  await removeLocalBookmark(tab.url).catch(() => {});
+  await removeLocalBookmark(tab.url).catch((err) =>
+    console.warn("Failed to update local bookmark mirror:", err),
+  );
 }
 
 async function saveBookmark(tags) {
@@ -188,7 +190,9 @@ async function saveBookmark(tags) {
     throw new Error(await response.text());
   }
 
-  await saveLocalBookmark(tab.url, content.title || tab.title).catch(() => {});
+  await saveLocalBookmark(tab.url, content.title || tab.title).catch((err) =>
+    console.warn("Failed to update local bookmark mirror:", err),
+  );
 }
 
 async function searchBookmarks(keyword = "", page = 1) {
