@@ -29,9 +29,9 @@ async function logout(server, token) {
     try {
         logoutURL = new URL(server);
         if (logoutURL.pathname.slice(-1) == "/") {
-            logoutURL.pathname = logoutURL.pathname + "api/logout";
+            logoutURL.pathname = logoutURL.pathname + "api/v1/auth/logout";
         } else {
-            logoutURL.pathname = logoutURL.pathname + "/api/logout";
+            logoutURL.pathname = logoutURL.pathname + "/api/v1/auth/logout";
         }
     } catch(err) {
         throw new Error(`${server} is not a valid url`);
@@ -91,10 +91,14 @@ async function login(server, username, password, remember) {
         body: JSON.stringify({
             username: username,
             password: password,
+            // Both spellings: pre-#1157 servers read remember_me, newer ones RememberMe.
             remember_me: remember,
+            RememberMe: remember,
         }),
         headers: {
             "Content-Type": "application/json",
+            // Ask pre-#1157 servers to skip the {ok, message} response wrapper.
+            "X-Shiori-Response-Format": "new",
         }
     });
 
@@ -104,7 +108,7 @@ async function login(server, username, password, remember) {
     }
 
     var jsonResp = await response.json(),
-        token = jsonResp.message.token;
+        token = jsonResp.Token ?? jsonResp.token ?? jsonResp.message?.token; // Field renamed in go-shiori/shiori#1157
 
     return token;
 }
